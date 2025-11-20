@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINKUP - Social Dating</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:400,600&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+  <style>
+    body {
+      font-family: 'Montserrat', Arial, sans-serif;
+      background: radial-gradient(circle at 20% 60%, #ffd4e0 0%, #ffe2ba 60%, #f9f9fa 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: #2c2c2c;
+      transition: background 0.6s;
+    }
+    .inicio-bg {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh;
+      background: inherit;
+      transition: background 0.6s;
+      position: relative;
+    }
+    .inicio-card {
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 8px 44px #ff599e1c;
+      padding: 3.3rem 2.4rem;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+    .app-logo {
+      font-weight: 900;
+      font-size: 2.4rem;
+      letter-spacing: 1px;
+      font-style: italic;
+      background: linear-gradient(90deg, #ff407e 30%, #ffdfae 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+    .inicio-card h2 {margin-bottom:1.3rem;color:#ff599e;}
+    .inicio-card input, .inicio-card button {
+      width: 100%;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ff599e66;
+      font-size: 1.03rem;
+      background: #fdf6fa;
+    }
+    .inicio-card button {
+      background: linear-gradient(90deg, #ff407e 60%, #ffdfae 140%);
+      color: white;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 2px 7px #ff407e33;
+      transition: background .18s, transform .13s;
+    }
+    .inicio-card button:hover {
+      background: linear-gradient(90deg, #ffdfae, #ff407e);
+      transform: scale(1.045);
+    }
+    .menu-btn-fab {
+      position: fixed; bottom: 22px; right: 22px;
+      background: linear-gradient(120deg,#ff407e 40%,#ffdfae 100%);
+      border: none; box-shadow: 0 4px 12px #ff599e33;
+      border-radius: 50%; width: 60px; height: 60px; cursor:pointer;
+      font-size: 2.2rem; color: white; z-index: 2100;
+      display: flex; justify-content: center; align-items:center;
+      animation: bounceIn 1.2s cubic-bezier(.77,.67,.36,1.52);
+    }
+    @keyframes bounceIn {0%{transform:scale(.7);}70%{transform:scale(1.15);}100%{transform:scale(1);}}
+    .sidebar {
+      position: fixed;
+      left: -290px;
+      top: 0; bottom: 0;
+      width: 290px; height:100vh;
+      background: #fff4fa;
+      box-shadow: 2px 0 16px #ff599e55;
+      z-index: 2000;
+      padding: 2.2rem 0 0 0;
+      display: flex; flex-direction: column; gap: 13px;
+      transition: left 0.33s cubic-bezier(.45,.65,.34,1.1);
+    }
+    .sidebar.open { left:0;}
+    .sidebar button {
+      border: none;
+      background: none;
+      color: #ff407e;
+      padding: 1.05rem 2.8rem;
+      font-size: 1.18rem;
+      border-radius: 38px;
+      margin: 3px 17px;
+      display:flex;align-items:center;gap:15px;
+      box-shadow: 0 1px 12px #ffe6fb33;
+      transition: background .13s, color .13s, transform .13s;
+      cursor: pointer;
+      font-weight:600;
+      outline:none;
+    }
+    .sidebar button.active,
+    .sidebar button:hover {
+      background: linear-gradient(90deg,#ff407e,#ffdfae);
+      color: #fff;
+      transform: scale(1.05);
+    }
+    .sidebar-close {
+      margin-top: 24vh;
+      border: 1px solid #ff599e;
+      padding:.65rem 1rem;
+      background:#fff;color:#ff407e;
+    }
+    main {
+      max-width: 430px;
+      margin: 2.5rem auto 1rem auto;
+      border-radius:28px;
+      box-shadow: 0 8px 70px #ff599e23;
+      background: #fff;
+      min-height: 69vh;
+      padding: 2.1rem 1.3rem;
+      display:none;
+      opacity:0;
+      animation: fadeInUp .7s cubic-bezier(.77,.67,.36,1.52) 1;
+      animation-fill-mode: forwards;
+    }
+    @keyframes fadeInUp {0%{opacity:0;transform:translateY(31px);}100%{opacity:1;transform:translateY(0);}}
+    .hide {display: none;}
+    /* Módulos tipo Instagram */
+    .feed-post {
+      background: #fff8fb;
+      border-radius:24px;
+      margin-bottom:1.5rem;
+      box-shadow: 0 2px 14px #ff599e20;
+      padding: 1.3rem;
+    }
+    .feed-header {display:flex;gap:13px;align-items:center;margin-bottom:.7rem;}
+    .feed-header img {width:38px;height:38px;object-fit:cover;border-radius:50%;}
+    .feed-username{font-weight:700;color:#ff599e;}
+    .feed-content {font-size:1rem;color:#764878;}
+    .feed-img {max-width:99%;max-height:230px;border-radius:19px;margin-top:.6rem;box-shadow:0 2px 13px #ff599e30;object-fit:cover;}
+    .feed-actions {margin-top:.4rem; display:flex;gap:14px; font-size:1.26rem; color:#ff407e;}
+    .feed-actions i{cursor:pointer;}
+    .perfil-hero {display:flex;flex-direction:column;align-items:center;gap:1.1rem;}
+    .perfil-hero img {width:104px; height:104px;object-fit:cover;border-radius:50%;border:4px solid #ff407e99;box-shadow:0 4px 25px #ff407e18;}
+    .perfil-username {font-size:1.4rem;font-weight:700;color:#ff599e;}
+    .perfil-location {font-size:1.07rem;color:#a8588a;}
+    .perfil-extra {width:100%;background:#f8ecfa;border-radius:13px;padding:1.13rem 1.09rem;margin-bottom:1.3rem;word-break:break-word;color:#774e7d;font-size:1rem;box-shadow:0 2px 14px #ff599e10;}
+    .perfil-extra strong{color:#ff407e;}
+    .edit-btn {background:linear-gradient(90deg,#ff407e,#ffdfae);color:white;border:none;border-radius:28px;padding:0.8rem 2.3rem;font-size:1.08rem;font-weight:600;box-shadow:0 2px 13px #ff407e33;cursor:pointer;}
+    .perfil-photos {display:flex;gap:7px;margin-top:1.2rem;justify-content:center;}
+    .perfil-photos img {width:49px; height:49px;object-fit:cover;border-radius:11px;}
+    .perfil-bio {margin-top:1.2rem;color:#e278e0;font-size:1.1rem;}
+    /* Chat Instagram Direct */
+    .chat-box {background:url('https://www.transparenttextures.com/patterns/connected.png'),#fff7fa;border-radius:15px;padding:1.1rem 0.75rem 0.7rem 0.75rem;min-height:276px;display:flex;flex-direction:column;margin-bottom:1.2rem;box-shadow:0 2px 14px #ff599e15;position:relative;}
+    .chat-messages {flex-grow: 1;margin-bottom: 0.7rem;display: flex;flex-direction: column;gap: 10px;overflow-y: auto;max-height: 195px;}
+    .msg {max-width: 70%;padding: 0.8rem 1.1rem;border-radius: 17px;background: #f8ecfa;font-size: 1.06rem;font-family: inherit;box-shadow:0 2px 15px #ffe6f756;word-break:break-word;position:relative;}
+    .msg.user{align-self:flex-end;background:linear-gradient(100deg,#ffd1de 0%, #ffdfae 80%);color:#a8588a;}
+    .msg.other{align-self:flex-start;background:linear-gradient(100deg,#fff8fb 0%, #eae4fa 90%);color:#774e7d;}
+    .msg.ia{background:#eae4fa;color:#9454bf;border-left:4px solid #ff599e;}
+    .msg img{max-width:130px;border-radius:11px;}
+    .msg.private{border:2px solid #f22;background:#ffeaea;}
+    .msg-groupcall{background:#fff0e2;color:#cf8a34;border:1.5px dashed #ffdfae;}
+    .chat-input-area{display:flex;align-items:center;gap:0.25rem;margin-top:.8rem;position:relative;}
+    .chat-input{width:61%;padding:.74rem;border-radius:10px;border:1.4px solid #ff599e;font-size:1.02rem;}
+    .chat-tool-btn{background:none;border:none;border-radius:7px;padding:7px 12px;margin:0 1.1px;font-size:1.3rem;cursor:pointer;color:#ff407e;transition:background .15s,color .15s;}
+    .chat-tool-btn:hover{background:#ffe2ba;color:#464646;}
+    .chat-send{background:linear-gradient(90deg,#ff407e,#ffdfae);color:white;border:none;border-radius:11px;padding:.62rem 1.29rem;cursor:pointer;font-size:1.08rem;font-weight:700;box-shadow:0 1px 9px #ff599e33;transition:background .19s,transform .13s;}
+    .chat-send:hover{background:linear-gradient(90deg,#ffdfae,#ff407e);transform:scale(1.07);}
+    .chat-label-photo{font-size:1.1rem;cursor:pointer;margin-left:3px;color:#ff407e;}
+    .chat-label-photo:hover{color:#ea2;}
+    .chat-input-photo{display:none;}
+    .chat-translator{font-size:.91rem;color:#7d2f59;margin-right:7px;}
+    .chat-translator select,.chat-translator button{border-radius:8px;border:1px solid #ff599e;padding:4px 5px;margin-left:3px;font-size:.95rem;}
+    .emoji-panel,.gif-panel,.sticker-panel{position:absolute;bottom:70px;left:12px;right:12px;background:#fde7f9;border-radius:18px;z-index:11;padding:10px;box-shadow:0 2px 13px #ff407e44;display:flex;gap:13px 9px;flex-wrap:wrap;max-height:110px;overflow-y:auto;}
+    .emoji-panel button{font-size:1.6rem;background:none;border:none;cursor:pointer;transition:transform .13s;}
+    .emoji-panel button:hover{transform:scale(1.23);}
+    .gif-panel .gif,.sticker-panel .sticker{width:59px;height:59px;cursor:pointer;border-radius:8px;object-fit:cover;}
+    @media(max-width:600px){
+      main{padding:.91rem;} 
+      .sidebar{width:95vw;left:-95vw;}
+      .inicio-card{max-width:91vw;padding:2rem 1rem;}
+      .menu-btn-fab{bottom:12px;right:12px;}
+    }
+  </style>
+</head>
+<body>
+  <div id="inicio" class="inicio-bg">
+    <div class="inicio-card">
+      <div class="app-logo">LinkUp</div>
+      <h2>Iniciar Sesión</h2>
+      <input type="text" id="loginUser" placeholder="Usuario o Email">
+      <input type="password" id="loginPass" placeholder="Contraseña">
+      <button onclick="login()">Entrar</button>
+      <button onclick="showRegister()">Registrarse</button>
+    </div>
+  </div>
+  <div id="menuBtn" class="menu-btn-fab hide" onclick="toggleSidebar()" title="Abrir menú"><i class="fas fa-bars"></i></div>
+  <aside class="sidebar" id="sidebarMenu">
+    <button onclick="showPage('feed')"><i class="fas fa-home"></i> Feed</button>
+    <button onclick="showPage('perfil')"><i class="fas fa-user"></i> Mi Perfil</button>
+    <button onclick="showPage('chat')"><i class="fas fa-envelope"></i> Mensajes</button>
+    <button onclick="showPage('match')"><i class="fas fa-fire"></i> Match</button>
+    <button onclick="showPage('premium')"><i class="fas fa-star"></i> Premium</button>
+    <button class="sidebar-close" onclick="toggleSidebar()"><i class="fas fa-chevron-left"></i> Cerrar</button>
+  </aside>
+  <main id="mainContent">
+    <!-- FEED -->
+    <section id="feed-section">
+      <div class="feed-post">
+        <div class="feed-header">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="">
+          <span class="feed-username">Vicente</span>
+        </div>
+        <div class="feed-content">¡Nuevo día, nueva aventura en Madrid! ¿Quién para unas cañas?</div>
+        <img class="feed-img" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=430&q=80" alt="post">
+        <div class="feed-actions"><i class="far fa-heart"></i><i class="far fa-comment"></i><i class="far fa-paper-plane"></i></div>
+      </div>
+      <div class="feed-post">
+        <div class="feed-header">
+          <img src="https://randomuser.me/api/portraits/women/12.jpg" alt="">
+          <span class="feed-username">Claudia</span>
+        </div>
+        <div class="feed-content">Capturando momentos por Barcelona 🌇</div>
+        <img class="feed-img" src="https://images.unsplash.com/photo-1465101162946-4377e57745c3?auto=format&fit=crop&w=430&q=80" alt="post">
+        <div class="feed-actions"><i class="far fa-heart"></i><i class="far fa-comment"></i><i class="far fa-paper-plane"></i></div>
+      </div>
+    </section>
+    <!-- PERFIL -->
+    <section id="perfil-section" class="hide">
+      <div class="perfil-hero">
+        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Foto perfil">
+        <div class="perfil-username">Vicente</div>
+        <div class="perfil-location"><i class="fas fa-map-marker-alt"></i> Madrid, España</div>
+        <div class="perfil-extra">
+          <strong>Intereses:</strong> Música, Tecnología, Viajar<br>
+          <strong>Hobbies:</strong> Fútbol, Videojuegos, Cocina<br>
+          <strong>Trabajo/Ocupación:</strong> Ingeniero Informático<br>
+          <strong>Descripción:</strong> Apasionado por la tecnología, el deporte y conocer gente nueva.  
+        </div>
+        <button class="edit-btn">Editar Perfil</button>
+        <div class="perfil-photos">
+          <img src="https://images.unsplash.com/photo-1465101162946-4377e57745c3?auto=format&fit=crop&w=430&q=80" alt="foto">
+          <img src="https://randomuser.me/api/portraits/men/34.jpg" alt="foto">
+          <img src="https://randomuser.me/api/portraits/men/35.jpg" alt="foto">
+        </div>
+        <div class="perfil-bio">¡Bienvenido a mi perfil! Aquí puedes descubrir algo más de mí. 😊</div>
+      </div>
+    </section>
+    <!-- CHAT -->
+    <section id="chat-section" class="hide">
+      <h2 style="text-align:center;color:#ff599e;margin-bottom:.6rem"><i class="fas fa-envelope"></i> Mensajes Directos</h2>
+      <small style="color:#e278e0;">Chat humanizado por IA, puedes enviar emojis, stickers, GIFs, fotos comprometidas (solo mayores de 18), e iniciar llamadas grupales.</small>
+      <div class="chat-box">
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg other"><strong>Claudia:</strong> ¡Hola! ¿Cómo estás?</div>
+          <div class="msg user"><strong>Tú:</strong> ¡Hola! Muy bien, ¿y tú?</div>
+          <div class="msg ia"><strong>IA:</strong> ¡Hola, Vicente! ¿Qué te gustaría conversar hoy? 😊</div>
+          <div class="msg msg-groupcall"><strong><i class="fa-solid fa-video"></i> Llamada grupal iniciada</strong></div>
+        </div>
+        <div class="chat-input-area">
+          <span class="chat-translator">Traducir a: 
+            <select id="langSelect">
+              <option value="en">Inglés</option>
+              <option value="fr">Francés</option>
+              <option value="it">Italiano</option>
+              <option value="pt">Portugués</option>
+              <option value="de">Alemán</option>
+              <option value="zh">Chino</option>
+            </select>
+            <button onclick="translateInput()">Traducir</button>
+          </span>
+          <input type="file" accept="image/*" class="chat-input-photo" id="chatPhoto" onchange="sendPhoto()">
+          <label for="chatPhoto" class="chat-label-photo" title="Adjuntar foto"><i class="far fa-image"></i></label>
+          <button class="chat-tool-btn" onclick="toggleEmojiPanel()" title="Emoji"><i class="far fa-smile"></i></button>
+          <button class="chat-tool-btn" onclick="toggleStickerPanel()" title="Sticker"><i class="fa-solid fa-sticker"></i></button>
+          <button class="chat-tool-btn" onclick="toggleGifPanel()" title="GIF"><i class="fa-solid fa-film"></i></button>
+          <button class="chat-tool-btn" onclick="startGroupCall()" title="Llamada grupal"><i class="fa-solid fa-users"></i></button>
+          <input class="chat-input" id="msgInput" type="text" placeholder="Escribe tu mensaje...">
+          <button class="chat-send" onclick="sendMessageChat()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+        <!-- Panel Emoji -->
+        <div class="emoji-panel hide" id="emojiPanel">
+          <button onclick="addEmoji('😀')">😀</button>
+          <button onclick="addEmoji('😍')">😍</button>
+          <button onclick="addEmoji('😂')">😂</button>
+          <button onclick="addEmoji('👍')">👍</button>
+          <button onclick="addEmoji('🎉')">🎉</button>
+          <button onclick="addEmoji('🥰')">🥰</button>
+          <button onclick="addEmoji('😎')">😎</button>
+          <button onclick="addEmoji('🥳')">🥳</button>
+          <button onclick="addEmoji('💃')">💃</button>
+          <button onclick="addEmoji('🙌')">🙌</button>
+        </div>
+        <!-- Panel Sticker -->
+        <div class="sticker-panel hide" id="stickerPanel">
+          <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExczJwZmkyNmxyeWd1ZWRibGpqM211amEzdWZqM2VlaTNjdjMwaTIxaiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/26uflI4bdr3gyYx3i/giphy.gif" class="sticker" onclick="addSticker(this.src)">
+          <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3lsdXFyeTBveWRuYXBxa2FqMzltYmVlNDF2eDF4bHl5NTJqczk4MCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/3oz8xu9mm1cS5R2lI4/giphy.gif" class="sticker" onclick="addSticker(this.src)">
+        </div>
+        <!-- Panel GIF -->
+        <div class="gif-panel hide" id="gifPanel">
+          <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" class="gif" onclick="addGif(this.src)">
+          <img src="https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif" class="gif" onclick="addGif(this.src)">
+        </div>
+      </div>
+      <div class="premium">
+        <button><i class="fa-solid fa-gift"></i> GIF</button>
+        <button><i class="fas fa-video"></i> Videollamada</button>
+        <button onclick="startGroupCall()"><i class="fa-solid fa-users"></i> Llamada grupal</button>
+      </div>
+      <small style="color:#c56;">Solo mayores de 18 pueden enviar fotos privadas / comprometidas</small>
+    </section>
+    <!-- MATCH -->
+    <section id="match-section" class="hide">
+      <div class="feed-post">
+        <div class="feed-header">
+          <img src="https://randomuser.me/api/portraits/women/12.jpg" alt="">
+          <span class="feed-username">Claudia</span>
+        </div>
+        <div class="feed-content">Buscando nuevas amistades y buenos momentos.</div>
+        <img class="feed-img" src="https://images.unsplash.com/photo-1465101162946-4377e57745c3?auto=format&fit=crop&w=430&q=80" alt="foto tipo story">
+        <div class="feed-actions">
+          <button title="No me interesa"><i class="fas fa-xmark"></i></button>
+          <button title="Me gusta"><i class="fas fa-heart"></i></button>
+          <button title="Super Like"><i class="fas fa-star"></i></button>
+        </div>
+      </div>
+      <div class="premium">
+        <button>Boost</button>
+        <button>Filtros Avanzados</button>
+      </div>
+    </section>
+    <!-- PREMIUM -->
+    <section id="premium-section" class="hide">
+      <h2 style="text-align:center;color:#ff407e;">Funciones Premium</h2>
+      <div class="premium">
+        <button>Suscríbete - Super Likes ilimitados</button>
+        <button>Ranking & Logros</button>
+      </div>
+    </section>
+  </main>
+  <!-- Registro modal -->
+  <div id="registroModal" class="inicio-bg hide" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:3000;background:rgba(255,189,220,0.66);backdrop-filter:blur(2.5px);">
+    <div class="inicio-card" style="margin-top:7vh;">
+      <div class="app-logo">LinkUp</div>
+      <h2>Registro</h2>
+      <input type="text" id="regUser" placeholder="Usuario">
+      <input type="email" id="regEmail" placeholder="Email">
+      <input type="password" id="regPass" placeholder="Contraseña">
+      <button onclick="register()">Registrarse</button>
+      <button onclick="closeRegister()">Cancelar</button>
+    </div>
+  </div>
+  <script>
+    // INICIO LOGIN + REGISTRO
+    function login() {
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      if(user && pass){
+        document.getElementById('inicio').style.display='none';
+        setTimeout(()=>{document.getElementById('mainContent').style.display='block'; document.getElementById('menuBtn').classList.remove('hide');}, 400);
+        showPage('feed');
+      }else{
+        alert("Por favor, ingresa usuario y contraseña");
+      }
+    }
+    function showRegister(){
+      document.getElementById('registroModal').classList.remove('hide');
+    }
+    function closeRegister(){
+      document.getElementById('registroModal').classList.add('hide');
+    }
+    function register(){
+      const user = document.getElementById('regUser').value.trim();
+      const mail = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPass').value;
+      if(user && mail && pass){
+        closeRegister();
+        alert("¡Registro exitoso! Ahora puedes iniciar sesión.");
+      }else{
+        alert("Completa todos los campos antes de registrarte.");
+      }
+    }
+    // Menú FAB + sidebar
+    function toggleSidebar() {
+      var side = document.getElementById('sidebarMenu');
+      if(side.classList.contains('open')) {side.classList.remove('open');}
+      else {side.classList.add('open');}
+    }
+    function hideAllSections() {
+      var sections = ['feed-section','perfil-section','chat-section','match-section','premium-section'];
+      sections.forEach(id => document.getElementById(id).classList.add('hide'));
+      Array.from(document.querySelectorAll('.sidebar button')).forEach(el => el.classList.remove('active'));
+      document.getElementById('sidebarMenu').classList.remove('open');
+    }
+    function showPage(page) {
+      hideAllSections();
+      var map={
+        feed:'feed-section',perfil:'perfil-section',chat:'chat-section',
+        match:'match-section',premium:'premium-section'
+      };
+      var btnMap={feed:0,perfil:1,chat:2,match:3,premium:4};
+      if(map[page]){document.getElementById(map[page]).classList.remove('hide');}
+      var btns = document.querySelectorAll('.sidebar button');
+      if(btnMap[page]!==undefined){btns[btnMap[page]].classList.add('active');}
+      toggleSidebar();
+    }
+    // por defecto main oculto, inicio visible
+    document.getElementById('mainContent').style.display='none';
+    document.getElementById('menuBtn').classList.add('hide');
+
+    // CHAT LOGIC (Instagram Direct + IA + adjuntos)
+    function sendMessageChat() {
+      var msgText = document.getElementById("msgInput").value.trim();
+      if (msgText) {
+        var chatMessages = document.getElementById("chat-messages");
+        var div = document.createElement("div");
+        div.classList.add("msg", "user");
+        // Si incluye "privado" marcar como privada
+        if (msgText.toLowerCase().includes("privado") || msgText.toLowerCase().includes("comprometida")) {
+          div.classList.add("private");
+          div.innerHTML = "<strong>Tú:</strong> " + msgText + " <span style='color:red'>[privada]</span>";
+        } else {
+          div.innerHTML = "<strong>Tú:</strong> " + msgText;
+        }
+        chatMessages.appendChild(div);
+        document.getElementById("msgInput").value = "";
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        // Simular respuesta IA
+        setTimeout(()=>iaResponse(),700+Math.random()*800);
+      }
+    }
+    if(document.getElementById("msgInput")){
+      document.getElementById("msgInput").addEventListener("keydown", function(e) {
+        if(e.key === "Enter"){sendMessageChat();}
+      });
+    }
+    function toggleEmojiPanel() {document.getElementById('emojiPanel').classList.toggle('hide');document.getElementById('stickerPanel').classList.add('hide');document.getElementById('gifPanel').classList.add('hide');}
+    function addEmoji(e) {var inp = document.getElementById("msgInput");inp.value = inp.value + e;document.getElementById('emojiPanel').classList.add('hide');inp.focus();}
+    function toggleStickerPanel() {document.getElementById('stickerPanel').classList.toggle('hide');document.getElementById('emojiPanel').classList.add('hide');document.getElementById('gifPanel').classList.add('hide');}
+    function addSticker(url) {var chatMessages = document.getElementById("chat-messages");var div = document.createElement("div");div.classList.add("msg", "user");div.innerHTML = "<img src='"+url+"' alt='sticker' style='width:70px;border-radius:12px;'>";chatMessages.appendChild(div);chatMessages.scrollTop = chatMessages.scrollHeight;document.getElementById('stickerPanel').classList.add('hide');setTimeout(()=>iaResponse("sticker"),900);}
+    function toggleGifPanel() {document.getElementById('gifPanel').classList.toggle('hide');document.getElementById('emojiPanel').classList.add('hide');document.getElementById('stickerPanel').classList.add('hide');}
+    function addGif(url) {var chatMessages = document.getElementById("chat-messages");var div = document.createElement("div");div.classList.add("msg", "user");div.innerHTML = "<img src='"+url+"' alt='gif' style='width:65px;border-radius:11px;'>";chatMessages.appendChild(div);chatMessages.scrollTop = chatMessages.scrollHeight;document.getElementById('gifPanel').classList.add('hide');setTimeout(()=>iaResponse("gif"),900);}
+    function translateInput() {var lang = document.getElementById("langSelect").value;var txt = document.getElementById("msgInput").value;if(!txt) return;let traducciones = {'en': 'Hello! How are you?','fr': 'Bonjour! Comment ça va?','it': 'Ciao! Come stai?','pt': 'Olá! Como está?','de': 'Hallo! Wie geht\'s?','zh': '你好！你好吗？'};document.getElementById("msgInput").value = traducciones[lang] || txt + " (" + lang + ")";}
+    function sendPhoto() {var chatPhoto = document.getElementById("chatPhoto");if(chatPhoto.files.length){var chatMessages = document.getElementById("chat-messages");var div = document.createElement("div");div.classList.add("msg","user");div.innerHTML = "<img src='"+URL.createObjectURL(chatPhoto.files[0])+"' style='max-width:110px;border-radius:13px;' alt='foto enviada'> <span style='color:red;font-size:11px;'>[Foto enviada]</span>";chatMessages.appendChild(div);chatMessages.scrollTop = chatMessages.scrollHeight;setTimeout(()=>iaResponse("photo"),1200);}}
+    function iaResponse(type){var chatMessages = document.getElementById("chat-messages");var div = document.createElement("div");div.classList.add("msg","other");if(type==="sticker") div.innerHTML = "<strong>IA:</strong> 😄 ¡Me encanta ese sticker!";else if(type==="gif") div.innerHTML = "<strong>IA:</strong> Jajaja, buen GIF!";else if(type==="photo") div.innerHTML = "<strong>IA:</strong> 😉 Foto recibida. ¿Quieres compartir algo más?";else div.innerHTML = "<strong>IA:</strong> Gracias por tu mensaje, ¿qué más te gustaría hablar?";div.classList.add("ia");chatMessages.appendChild(div);chatMessages.scrollTop = chatMessages.scrollHeight;}
+    function startGroupCall() {var chatMessages = document.getElementById("chat-messages");var div = document.createElement("div");div.classList.add("msg","msg-groupcall");div.innerHTML = "<strong><i class='fa-solid fa-video'></i> Has iniciado una llamada grupal...</strong>";chatMessages.appendChild(div);chatMessages.scrollTop = chatMessages.scrollHeight;}
+  </script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!-- NO LIMITS 4 LOVE — Versión avanzada: PWA + Stripe scaffold + anuncios recompensados + panel admin -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NoLimits4Love</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:400,600&display=swap">
+  <meta name="theme-color" content="#fff0f6" />
+  <style>
+    :root{ --pink:#ff407e; --peach:#ffdfae; --bg:#fff0f6; }
+    body{margin:0;font-family:'Montserrat',sans-serif;background:var(--bg);color:#333;}
+    .hide{display:none !important;}
+    .screen{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;padding:2rem;text-align:center;}
+    .screen.active{display:flex;}
+    .logo{font-weight:900;font-size:2.4rem;font-style:italic;background:linear-gradient(90deg,var(--pink),var(--peach));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1rem;}
+    .card{max-width:720px;background:#fff;border-radius:16px;box-shadow:0 6px 26px rgba(0,0,0,.12);padding:1.2rem;margin:0.8rem;text-align:left}
+    .card h2{color:var(--pink);margin-bottom:.6rem;text-align:center}
+    .btn{border:none;border-radius:12px;padding:0.9rem 1.4rem;font-weight:700;cursor:pointer;font-size:1rem}
+    .btn-primary{background:linear-gradient(90deg,var(--pink),var(--peach));color:#fff}
+    .btn-secondary{background:#fff;color:var(--pink);border:2px solid var(--pink)}
+    input{padding:.9rem;margin:.5rem 0;width:100%;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
+    .small-note{font-size:.85rem;color:#555;margin-top:1rem;text-align:center}
+    .tx{font-size:.85rem;margin-top:.5rem;padding:.6rem;border-radius:10px;background:#fafafa;border:1px solid #eee}
+    .row{display:flex;gap:8px;align-items:center}
+    .admin-panel{max-width:900px}
+    footer{font-size:.85rem;color:#666;text-align:center;margin:1rem}
+  </style>
+</head>
+<body>
+
+  <!-- Onboarding -->
+  <div id="onboarding" class="screen active">
+    <div class="card" id="step1">
+      <div class="logo">NoLimits4Love</div>
+      <h2>Bienvenido</h2>
+      <p>La app de citas GRATIS. Gana puntos viendo anuncios o comprándolos — los puntos son moneda interna y solo se gastan en la app.</p>
+    </div>
+
+    <div class="card hide" id="step2">
+      <div class="logo">NoLimits4Love</div>
+      <h2>Funciones</h2>
+      <p>Feed, chat, fotos, vídeos, stickers y recomendaciones de IA. También: Boosts, Superlikes, filtros avanzados y un potente panel admin.</p>
+    </div>
+
+    <div class="card hide" id="step3">
+      <div class="logo">NoLimits4Love</div>
+      <h2>Monetización</h2>
+      <p>Los usuarios pueden comprar puntos (p. ej. packs) mediante Stripe (tarjeta, Apple/Google Pay). Cuando ven anuncios ganan puntos (10 pts por anuncio). El dinero real va al propietario (tú) a través de Stripe: debes configurar tu cuenta y la cuenta bancaria en Stripe Dashboard.</p>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:10px;margin-top:12px">
+      <div class="dot active" id="dot1" style="width:10px;height:10px;border-radius:50%;background:var(--pink)"></div>
+      <div class="dot" id="dot2" style="width:10px;height:10px;border-radius:50%;background:#ddd"></div>
+      <div class="dot" id="dot3" style="width:10px;height:10px;border-radius:50%;background:#ddd"></div>
+    </div>
+
+    <div style="margin-top:14px">
+      <button class="btn btn-primary" id="nextBtn">Siguiente</button>
+    </div>
+  </div>
+
+  <!-- Main screen (login + dashboard) -->
+  <div id="loginScreen" class="screen">
+    <div class="card" style="width:92%;max-width:420px;margin:auto;text-align:center">
+      <div class="logo">NoLimits4Love</div>
+      <h2 id="loginTitle">Iniciar sesión</h2>
+      <input id="userInput" type="text" placeholder="Usuario o Email">
+      <input id="passInput" type="password" placeholder="Contraseña">
+      <div class="row" style="justify-content:center;margin-top:8px">
+        <button class="btn btn-primary" id="loginBtn">Entrar</button>
+        <button class="btn btn-secondary" id="registerBtn">Registrarse</button>
+      </div>
+      <p class="small-note">Ver anuncios suma <strong id="adReward">10</strong> puntos. Comprar puntos usa Stripe (tarjeta / Apple Pay / Google Pay).</p>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="card hide" style="text-align:center;width:92%;max-width:720px;margin:auto">
+      <h2>Tu panel</h2>
+      <p class="muted">Usuario: <strong id="usernameLabel"></strong></p>
+      <p class="muted">Puntos: <strong id="pointsLabel">0</strong></p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="watchAdBtn">Ver anuncio (+10 pts)</button>
+        <button class="btn btn-secondary" id="buyPointsBtn">Comprar 100 pts (Checkout)</button>
+        <button class="btn btn-secondary" id="buySmallBtn">Comprar 30 pts (Checkout)</button>
+      </div>
+      <div id="userTxs" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="card hide admin-panel" style="margin:auto;width:92%;max-width:900px">
+      <h2>Panel de administrador</h2>
+      <p class="muted">Total recaudado: <strong id="adminRevenue">€0.00</strong></p>
+      <p class="muted">Vistas de anuncios totales: <strong id="adminAdsViews">0</strong></p>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="exportTxs">Exportar CSV</button>
+        <button class="btn btn-secondary" id="createPayout">Registrar payout (simulado)</button>
+        <button class="btn btn-secondary" id="showStripeInfo">Configuración Stripe</button>
+      </div>
+      <div id="adminTxList" style="margin-top:12px"></div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div>Archivo original subido: <code>/mnt/data/linkup aplicacion.html</code></div>
+  </footer>
+
+  <!-- Stripe.js (cliente) - usa tu publishable key en el backend real -->
+  <script src="https://js.stripe.com/v3/"></script>
+
+<script>
+  // --- CONFIGURACIÓN ---
+  const AD_REWARD_POINTS = 10;         // puntos por anuncio
+  const REVENUE_PER_AD = 0.02;         // € por anuncio (estimado — real depende del partner)
+
+  // --- ESTADO SIMULADO ---
+  let users = {};
+  let admin = {revenue:0, adsViews:0, txs:[]};
+  let currentUser = null;
+
+  // Onboarding
+  let step=1;
+  const nextBtn=document.getElementById('nextBtn');
+  nextBtn.addEventListener('click',()=>{
+    document.getElementById('step'+step)?.classList?.add('hide');
+    document.getElementById('dot'+step)?.classList?.remove('active');
+    step++;
+    if(step<=3){
+      document.getElementById('step'+step)?.classList?.remove('hide');
+      document.getElementById('dot'+step)?.classList?.add('active');
+      if(step===3) nextBtn.textContent='Empezar';
+    }else{
+      document.getElementById('onboarding').style.display='none';
+      document.getElementById('loginScreen').classList.add('active');
+    }
+  });
+
+  // Registro / Login (simulado)
+  document.getElementById('registerBtn').addEventListener('click',()=>{
+    const u=document.getElementById('userInput').value.trim();
+    if(!u) return alert('Introduce usuario o email.');
+    if(users[u]) return alert('Usuario ya existe. Inicia sesión.');
+    users[u]= {points:0, txs:[]};
+    alert('Registrado correctamente. Ahora inicia sesión.');
+  });
+
+  document.getElementById('loginBtn').addEventListener('click',()=>{
+    const u=document.getElementById('userInput').value.trim();
+    const p=document.getElementById('passInput').value;
+    if(!u) return alert('Introduce usuario o email.');
+    // Admin shortcut
+    if(u==='admin' && p==='adminpass'){ showAdminPanel(); return; }
+    if(!users[u]) return alert('Usuario no encontrado. Regístrate.');
+    currentUser = u;
+    document.getElementById('usernameLabel').textContent = currentUser;
+    document.getElementById('pointsLabel').textContent = users[currentUser].points;
+    document.getElementById('userDashboard').classList.remove('hide');
+    document.getElementById('loginTitle').textContent = 'Sesión iniciada';
+    document.getElementById('userTxs').innerHTML = '';
+    users[currentUser].txs.forEach(appendUserTx);
+  });
+
+  // Ver anuncio (simulado)
+  document.getElementById('watchAdBtn').addEventListener('click',()=>{
+    if(!currentUser) return alert('Inicia sesión para ver anuncios.');
+    // aquí iría el SDK real (AdMob, etc.) y su callback de recompensa
+    users[currentUser].points += AD_REWARD_POINTS;
+    const tx = {type:'ad_reward', pts: AD_REWARD_POINTS, date: new Date().toISOString()};
+    users[currentUser].txs.push(tx);
+    appendUserTx(tx);
+    document.getElementById('pointsLabel').textContent = users[currentUser].points;
+    // admin
+    admin.adsViews += 1;
+    admin.revenue += REVENUE_PER_AD;
+    admin.txs.push({type:'ad_view', user:currentUser, revenue: REVENUE_PER_AD, date:new Date().toISOString()});
+    refreshAdminStats(); renderAdminTxs();
+  });
+
+  function appendUserTx(tx){
+    const el = document.createElement('div'); el.className='tx';
+    if(tx.type==='ad_reward') el.textContent = `+${tx.pts} pts por ver anuncio — ${new Date(tx.date).toLocaleString()}`;
+    if(tx.type==='purchase') el.textContent = `Compra: +${tx.pts} pts — ${tx.amount}€ — ${new Date(tx.date).toLocaleString()}`;
+    document.getElementById('userTxs').prepend(el);
+  }
+
+  // COMPRA (Stripe Checkout scaffold)
+  # Nota: Esto es cliente. Necesitas un endpoint en tu servidor: POST /create-checkout-session
+  # que use tu SECRET KEY de Stripe para crear una sesión de Checkout y devolver {id: sessionId}
+  async function createCheckout(productId){
+    if(!currentUser) return alert('Inicia sesión para comprar puntos.');
+    // petición al backend (simulado aquí con prompt)
+    // En producción: const res = await fetch('/create-checkout-session', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({productId, user: currentUser})});
+    // const data = await res.json();
+    // const stripe = Stripe('pk_test_TU_PUBLISHABLE_KEY');
+    // await stripe.redirectToCheckout({ sessionId: data.id });
+
+    // Simulación local: aplicamos la compra sin Stripe
+    let purchasedPoints = productId === 'pack100' ? 100 : 30;
+    let amount = productId === 'pack100' ? 2.99 : 0.99;
+    users[currentUser].points += purchasedPoints;
+    users[currentUser].txs.push({type:'purchase', pts:purchasedPoints, amount: amount, date: new Date().toISOString()});
+    appendUserTx({type:'purchase', pts:purchasedPoints, amount: amount, date: new Date().toISOString()});
+    document.getElementById('pointsLabel').textContent = users[currentUser].points;
+    admin.revenue += amount;
+    admin.txs.push({type:'purchase', user:currentUser, amount: amount, date:new Date().toISOString()});
+    refreshAdminStats(); renderAdminTxs();
+    alert('Compra simulada: ' + purchasedPoints + ' pts añadidos. (En producción usar Stripe Checkout)');
+  }
+
+  document.getElementById('buyPointsBtn').addEventListener('click',()=> createCheckout('pack100'));
+  document.getElementById('buySmallBtn').addEventListener('click',()=> createCheckout('pack30'));
+
+  // Admin
+  function showAdminPanel(){
+    document.getElementById('loginScreen').classList.add('active');
+    document.getElementById('adminPanel').classList.remove('hide');
+    document.getElementById('userDashboard').classList.add('hide');
+    refreshAdminStats(); renderAdminTxs();
+  }
+
+  function refreshAdminStats(){
+    document.getElementById('adminRevenue').textContent = '€' + admin.revenue.toFixed(2);
+    document.getElementById('adminAdsViews').textContent = admin.adsViews;
+  }
+
+  function renderAdminTxs(){
+    const list = document.getElementById('adminTxList'); list.innerHTML='';
+    admin.txs.slice().reverse().forEach(t=>{
+      const d=document.createElement('div'); d.className='tx';
+      if(t.type==='ad_view') d.textContent = `Anuncio visto por ${t.user} — ingreso: €${t.revenue.toFixed(2)} — ${new Date(t.date).toLocaleString()}`;
+      if(t.type==='purchase') d.textContent = `Compra de ${t.user} — €${t.amount.toFixed(2)} — ${new Date(t.date).toLocaleString()}`;
+      if(t.type==='payout') d.textContent = `PAYOUT registrado — ${t.method} — €${t.amount} — ${new Date(t.date).toLocaleString()}`;
+      list.appendChild(d);
+    });
+  }
+
+  document.getElementById('exportTxs').addEventListener('click',()=>{
+    # Export CSV (simulado)
+    let csv = 'type,user,amount,pts,revenue,date\n';
+    admin.txs.forEach(t=>{ csv += `${t.type || ''},${t.user || ''},${t.amount || ''},${t.pts || ''},${t.revenue || ''},${t.date}\n`; });
+    # descargar archivo
+    const blob = new Blob([csv], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='transactions.csv'; a.click(); URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('createPayout').addEventListener('click',()=>{
+    const method = prompt('Método (Bizum, PayPal, Visa)'); if(!method) return;
+    const amount = prompt('Cantidad EUR a registrar (ej: 50)'); if(!amount) return;
+    admin.txs.push({type:'payout', method, amount: parseFloat(amount), date: new Date().toISOString()});
+    alert('Payout registrado (simulado): ' + method + ' — ' + amount + '€');
+    refreshAdminStats(); renderAdminTxs();
+  });
+
+  document.getElementById('showStripeInfo').addEventListener('click', ()=>{
+    alert('Para pagos reales: crea una cuenta en https://dashboard.stripe.com, añade tu cuenta bancaria y crea las API keys. Implementa en backend /create-checkout-session y webhooks para pagos y fulfillment.');
+  });
+
+  // usuario demo
+  users['demo'] = {points:0, txs:[]};
+
+  // PWA: registro service worker (archivo service-worker.js debe estar en el mismo host)
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('/service-worker.js').then(()=>{
+      console.log('Service worker registrado');
+    }).catch(()=>{console.log('No se pudo registrar SW');});
+  }
+
+</script>
+</body>
+</html>
